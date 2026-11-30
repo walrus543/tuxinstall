@@ -89,6 +89,7 @@ add_full:adobe-source-han-sans-jp-fonts
 add_full:adobe-source-han-sans-kr-fonts
 add_full:audacious
 add_full:audacious-plugins
+add_full:bash-language-server
 add_full:calibre
 add_full:cups
 #add_full:deltachat-desktop
@@ -111,6 +112,7 @@ add_full:protonmail-bridge
 add_full:protonmail-bridge-core
 add_full:python-beautifulsoup4
 add_full:python-requests
+add_full:shellcheck
 add_full:signal-desktop
 add_full:syncthing
 add_full:system-config-printer
