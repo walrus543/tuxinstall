@@ -483,6 +483,9 @@ if check_pkg yazi && [[ ! -f $HOME/.config/yazi/theme.toml ]]; then
     cp "$HOME/Tmp/yazi/themes/mocha/catppuccin-mocha-lavender.toml" "$HOME/.config/yazi/theme.toml"; check_cmd
     echo -n "- - [Yazi] Suppression du dépôt local : "
     rm -rf "$HOME/Tmp/yazi" ; check_cmd
+    echo -n "- - [Yazi] Fichiers de configuration : "
+    mv "$ICI/config/yazi/"* "$HOME/.config/yazi/"; check_cmd
+
 fi
 
 if ! check_pkg paru && check_pkg git && check_pkg base-devel; then
@@ -568,16 +571,8 @@ if check_pkg neovim && [[ $(grep -c "require" "$HOME"/.config/nvim/init.lua 2>/d
     echo -n "- - [NeoVim] Bootstrap Lazy : "
     mv "$ICI/config/neovim/lua/config/lazy.lua" "$HOME/.config/nvim/lua/config/lazy.lua"; check_cmd
 
-    echo -n "- - [NeoVim] Catppuccin : "
-    mv "$ICI/config/neovim/lua/plugins/catppuccin.lua" "$HOME/.config/nvim/lua/plugins/catppuccin.lua"; check_cmd
-    echo -n "- - [NeoVim] Keymaps : "
-    mv "$ICI/config/neovim/lua/plugins/keymaps.lua" "$HOME/.config/nvim/lua/plugins/keymaps.lua"; check_cmd
-    echo -n "- - [NeoVim] Neotree : "
-    mv "$ICI/config/neovim/lua/plugins/neotree.lua" "$HOME/.config/nvim/lua/plugins/neotree.lua"; check_cmd
-    echo -n "- - [NeoVim] Yanky : "
-    mv "$ICI/config/neovim/lua/plugins/yanky.lua" "$HOME/.config/nvim/lua/plugins/yanky.lua"; check_cmd
-    echo -n "- - [NeoVim] Telescope : "
-    mv "$ICI/config/neovim/lua/plugins/telescope.lua" "$HOME/.config/nvim/lua/plugins/telescope.lua"; check_cmd
+    echo -n "- - [NeoVim] Fichiers de configuration LUA : "
+    mv "$ICI/config/neovim/lua/plugins/"*.lua "$HOME/.config/nvim/lua/plugins/"; check_cmd
     #echo "${YELLOW}Taper \":Lazy\" pour activer lazy.nvim et les plugins${RESET}" | tee -a $HOME/Tmp/post_installation.txt
     ask_continue
 fi

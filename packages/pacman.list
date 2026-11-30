@@ -4,9 +4,6 @@
 ############################
 # PAQUETS POUR TOUS
 ############################
-#add_defaut:firefox
-#add_defaut:firefox-i18n-fr
-#add_defaut:firefox-ublock-origin
 add_defaut:base-devel
 add_defaut:bat
 add_defaut:btop
@@ -23,6 +20,8 @@ add_defaut:filelight
 add_defaut:flatpak
 add_defaut:fzf
 add_defaut:git
+# gvfs-smb pour strata
+add_defaut:gvfs-smb
 add_defaut:inxi
 add_defaut:jq
 add_defaut:kitty
@@ -92,6 +91,7 @@ add_full:audacious
 add_full:audacious-plugins
 add_full:calibre
 add_full:cups
+#add_full:deltachat-desktop
 add_full:dos2unix
 add_full:exfat-utils
 add_full:fdupes
@@ -129,11 +129,17 @@ add_defaut:vivaldi
 # PAQUETS SI LITE
 ############################
 #del_lite:parole
+add_defaut:firefox
+add_defaut:firefox-i18n-fr
+add_defaut:firefox-ublock-origin
 
 ############################
 # PAQUETS SI VM
 ############################
 #add_vm:
+add_vm:firefox
+add_vm:firefox-i18n-fr
+add_vm:firefox-ublock-origin
 
 ############################
 # PAQUETS SI KDE PLASMA

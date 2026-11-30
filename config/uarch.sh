@@ -52,12 +52,14 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
     msg_bold "Sauvegarde des services Docker et qBittorrent..."
 
     BACKUP_DIR="$HOME/docker/backups/"
+
     SOURCE_DIRS=(
         "$HOME/docker/agora/data"
-        "$HOME/docker/arcane/"
-        "$HOME/docker/beszel"
+        "$HOME/docker/arcane"
+        "$HOME/docker/automorph/tools"
+        "$HOME/docker/convertx/data"
         "$HOME/docker/freshrss"
-        "$HOME/docker/portainer/portainer_ce/data/"
+        "$HOME/docker/readeck/data/"
         "$HOME/docker/vikunja/db"
         "$HOME/docker/vikunja/files"
         "$HOME/.config/qBittorrent"
@@ -75,23 +77,31 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
     COMPOSE_FILES=(
     "$HOME/docker/docker-compose.yml"
     "$HOME/docker/agora/docker-compose.yml"
+    "$HOME/docker/automorph/docker-compose.yml"
+    "$HOME/docker/automorph/.env"
+    "$HOME/docker/readeck/docker-compose.yml"
     "$HOME/docker/apprise/docker-compose.yml"
     "$HOME/docker/cross_seed/docker-compose.yml"
     "$HOME/docker/diun/docker-compose.yml"
     "$HOME/docker/lidarr/docker-compose.yml"
     "$HOME/docker/ntfy/docker-compose.yml"
-    "$HOME/docker/portainer/docker-compose.yml"
     "$HOME/docker/prowlarr/docker-compose.yml"
     "$HOME/docker/radarr/docker-compose.yml"
     "$HOME/docker/vikunja/docker-compose.yml"
     )
-    CONTAINERS_TO_STOP=(arcane beszel cross-seed diun freshrss ntfy portainer lidarr vikunja)
+    CONTAINERS_TO_STOP=(arcane automorph cross-seed diun freshrss ntfy readeck convertx lidarr vikunja radarr sonarr prowlarr agora_app)
 
     mkdir -p "$BACKUP_DIR"
     rm -rf "$BACKUP_DIR"/*
 
+    # On n'arrête (et ne relance) que ce qui tourne déjà
+    RUNNING=$(docker ps --format '{{.Names}}')
+    TO_RESTART=()
     for c in "${CONTAINERS_TO_STOP[@]}"; do
-        docker stop "$c" &> /dev/null
+        if grep -qx "$c" <<< "$RUNNING"; then
+            TO_RESTART+=("$c")
+            docker stop "$c" &> /dev/null
+        fi
     done
 
     STAGING="$(mktemp -d)"
@@ -100,17 +110,28 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
         [[ -f "$f" ]] && cp --parents "$f" "$STAGING/compose/" 2>/dev/null
     done
 
+    rc=0
     sudo tar -czf "$BACKUP_DIR/docker-backup.tar.gz" \
-        -C "$STAGING" compose \
-        "${SOURCE_DIRS[@]}"
+    --exclude='ipc-socket' \
+    -C "$STAGING" compose \
+    "${SOURCE_DIRS[@]}" || rc=$?
 
     rm -rf "$STAGING"
 
-    for c in "${CONTAINERS_TO_STOP[@]}"; do
+    for c in "${TO_RESTART[@]}"; do
         docker start "$c" &> /dev/null
     done
 
-    echo "Sauvegarde terminée, envoi vers Proton Drive..."
+    # rc=1 : fichiers modifiés pendant la lecture (qBittorrent), archive exploitable
+    # rc>=2 : vrai échec -> on supprime l'archive pour que l'upload soit sauté (ABSENT)
+    if (( rc >= 2 )); then
+        msg_bold_red "✗ Échec de tar (code $rc), archive supprimée, l'ancienne reste dans le cloud"
+        sudo rm -f "$BACKUP_DIR/docker-backup.tar.gz"
+    fi
+
+   if [[ -f "$BACKUP_DIR/docker-backup.tar.gz" ]]; then
+       echo "Sauvegarde terminée, envoi vers Proton Drive..."
+   fi
 
     PROTON_DRIVE_BIN="${PROTON_DRIVE_BIN:-proton-drive}"
     REMOTE_DIR="/my-files/Backup/docker"
@@ -145,6 +166,7 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
             msg_bold_yellow "ABSENT  : $f"
         fi
     done
+
 fi
 # <<<<<<<<<
 # DOCKER

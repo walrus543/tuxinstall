@@ -2,11 +2,15 @@
 Description=Timer for backup_nettoyage.service
 
 [Timer]
-OnStartupSec=5min
-OnUnitActiveSec=1d
-#OnCalendar=*-*-* 10:00:00 # tous les jours à 10h
-#OnCalendar=Fri *-*-* 10:00:00
-#Persistent=true
+OnCalendar=daily
+OnStartupSec=1min
+TimeoutStartSec=infinity
+#OnStartupSec=1min
+#OnUnitActiveSec=1d
+#
+##OnCalendar=*-*-* 10:00:00 # tous les jours à 10h
+##OnCalendar=Fri *-*-* 10:00:00
+##Persistent=true
 
 [Install]
 WantedBy=timers.target

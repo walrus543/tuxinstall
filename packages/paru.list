@@ -5,7 +5,7 @@
 # PAQUETS POUR TOUS
 ############################
 add_defaut:downgrade
-add_defaut:floorp-bin
+add_defaut:strata-bin
 
 ############################
 # PAQUETS POUR TOUS SAUF VM
@@ -26,6 +26,7 @@ add_not_vm:proton-drive-cli-bin
 #add_full:payload-dumper-go-bin
 #add_full:ventoy-bin
 #add_full:espanso-wayland
+add_full:floorp-bin
 add_full:murmure-bin
 add_full:naps2-bin
 add_full:opustags
