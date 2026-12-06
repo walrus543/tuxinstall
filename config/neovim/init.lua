@@ -5,7 +5,6 @@ vim.g.maplocalleader = "\\"
 -- Options équivalentes (Lua natives)
 vim.opt.showmatch = true
 vim.opt.ignorecase = true
-vim.opt.mouse = "v"
 vim.opt.hlsearch = true
 vim.opt.incsearch = true
 vim.opt.tabstop = 4
@@ -16,8 +15,9 @@ vim.opt.autoindent = true
 vim.opt.number = true
 vim.opt.wildmode = "longest,list"
 vim.opt.colorcolumn = "80"
-vim.opt.filetype = "on"
-vim.opt.syntax = "on"
+-- par défaut : vim.opt.filetype = "on"
+-- par défaut : vim.opt.syntax = "on"
+-- vim.opt.mouse = "v"
 vim.opt.mouse = "a"
 
 vim.opt.clipboard = "unnamedplus"
@@ -45,7 +45,14 @@ if vim.env.SSH_TTY then
 end
 
 vim.opt.cursorline = true
-vim.opt.ttyfast = true
+-- par défaut : vim.opt.ttyfast = true
+
+vim.diagnostic.config({
+  virtual_text = false,
+  float = { border = "rounded", source = true },
+})
+
+vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Détail du diagnostic" })
 
 -- Charger lazy.nvim
 require("config.lazy")

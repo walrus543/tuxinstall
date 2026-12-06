@@ -68,6 +68,8 @@ PathPartageons=~/PartageVM/Partageons/W10/To_W10
 ##############
 alias vpnpf='natpmpc -a 1 0 udp 60 -g 10.2.0.1 && natpmpc -a 1 0 tcp 60 -g 10.2.0.1 && while true ; do date ; natpmpc -a 1 0 udp 60 -g 10.2.0.1 && natpmpc -a 1 0 tcp 60 -g 10.2.0.1 || { echo -e "ERROR with natpmpc command \a" ; break ; } ; sleep 45 ; done'
 alias passzaclys='echo -n $(pass-cli item view "pass://Main/Zaclys acloud4 Copro/webdav") | wl-copy'
+alias i320vpn='bash ~/.local/bin/vpn-portforward.sh'
+alias suspend='sudo systemctl suspend -i'
 
 #alias irsup='bash $PathIR/___Emails___/Scripts/irsup.sh'
 alias ir='bash $PathIR/___Emails___/Scripts/ir.sh && cd $PathIR/icons/'

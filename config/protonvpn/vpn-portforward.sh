@@ -29,6 +29,20 @@ LOGDIR="$HOME/.local/share/vpn-portforward"
 LOGFILE="$LOGDIR/vpn-portforward.log"
 DOCKER_STACKS=(prowlarr radarr sonarr lidarr cross_seed)
 
+# --- Configuration alertes VPN  --------------------------------------
+STACKS_STARTED=false
+# shellcheck source=/dev/null
+[[ -f "$HOME/.config/vpn-guard/ntfy.env" ]] && source "$HOME/.config/vpn-guard/ntfy.env"
+
+ntfy_notify() {
+    [[ -z "${NTFY_TOKEN:-}" ]] && return 0
+    curl -sS -m 10 \
+         -H "Authorization: Bearer $NTFY_TOKEN" \
+         -H "Title: Script VPN arrêté : conteneurs arrêtés" \
+         -H "Priority: high" -H "Tags: warning" \
+         -d "$1" "http://192.168.1.199:8090/vpn-alerts" >> "$LOGFILE" 2>&1 || true
+}
+
 # --- Configuration qBittorrent (WebUI) --------------------------------------
 QBIT_URL="http://192.168.1.199:8088"
 QBIT_COOKIE_JAR="$LOGDIR/qbit-cookie.txt"
@@ -40,6 +54,7 @@ if [[ -f "$QBIT_ENV_FILE" ]]; then
 else
     log "Fichier d'identifiants qBittorrent introuvable ($QBIT_ENV_FILE)."
 fi
+
 # --- Configuration qBittorrent (WebUI) --------------------------------------
 
 mkdir -p "$LOGDIR"
@@ -56,6 +71,7 @@ notify() {
 }
 
 start_docker_stacks() {
+    STACKS_STARTED=true
     log "Démarrage des conteneurs dépendants du VPN (${DOCKER_STACKS[*]})..."
     for stack in "${DOCKER_STACKS[@]}"; do
         (cd ~/docker/"$stack" && docker compose up -d) 2>&1 | tee -a "$LOGFILE"
@@ -75,6 +91,7 @@ cleanup() {
     log "=== Arrêt du script : nettoyage ==="
     stop_docker_stacks
     notify "VPN déconnecté" "Conteneurs arrêtés."
+    $STACKS_STARTED && ntfy_notify "Le script VPN s'est arrêté (${DOCKER_STACKS[*]} arrêtés)."
 }
 trap cleanup EXIT INT TERM
 

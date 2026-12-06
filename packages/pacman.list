@@ -181,4 +181,5 @@ add_xfce:network-manager-applet
 add_xfce:numlockx
 add_xfce:proton-vpn-cli
 add_xfce:smplayer
+add_xfce:x11vnc
 add_xfce:xclip

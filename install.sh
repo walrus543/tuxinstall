@@ -1138,15 +1138,61 @@ elif [ "$install_type" = 2 ]; then # VERSION LITE
         fi
 
         msg_bold_blue "➜ Services systemd"
-            echo -n "- - Copie des services et timers : "
-            cp "$ICI/config/systemd_user/i320/" "$HOME/.config/systemd/user/"; check_cmd
-            echo -n "- - Actualisation du daemon utilisateur : "
-            systemctl --user daemon-reload >> "$log_file"; check_cmd
-            echo -n "- - Activation des timers : "
-            systemctl --user enable --now disk-space-check.timer >> "$log_file"; check_cmd
-            systemctl --user enable --now vpn-guard.timer >> "$log_file"; check_cmd
-            systemctl --user enable --now systemd-health-check.timer >> "$log_file"; check_cmd
+        echo -n "- - Copie des services et timers : "
+        cp "$ICI/config/systemd_user/i320/" "$HOME/.config/systemd/user/"; check_cmd
+        echo -n "- - Actualisation du daemon utilisateur : "
+        systemctl --user daemon-reload >> "$log_file"; check_cmd
+        echo -n "- - Activation des timers : "
+        systemctl --user enable --now disk-space-check.timer >> "$log_file"; check_cmd
+        systemctl --user enable --now vpn-guard.timer >> "$log_file"; check_cmd
+        systemctl --user enable --now systemd-health-check.timer >> "$log_file"; check_cmd
 
+        msg_bold_blue "➜ Wake-on-LAN"
+        # Suspendre le PC sans sudo
+        echo "- - Commande suspend sans sudo : "
+        user="${SUDO_USER}"
+        dest="/etc/sudoers.d/${user}-suspend"
+        rule="${user} ALL=(root) NOPASSWD: /usr/bin/systemctl suspend -i"
+
+        tmp=$(mktemp)
+        trap 'rm -f "$tmp"' EXIT
+        echo "$rule" > "$tmp"
+
+        visudo -cf "$tmp" >/dev/null || { echo "Erreur : règle invalide." >&2; exit 1; }
+        install -o root -g root -m 0440 "$tmp" "$dest"
+        echo "OK : $dest installé."
+
+        # Nom interface Ethernet
+        eth_name=$(nmcli -f NAME,TYPE,DEVICE connection show --active | grep 'ethernet' | awk '{print $1}')
+
+        echo -n "- - Activer le réveil par paquet magique de façon persistante : "
+        sudo nmcli connection modify "$eth_name" 802-3-ethernet.wake-on-lan magic >> "$log_file"; check_cmd
+
+        echo -n "- - Appliquer l'activation du WoL : "
+        sudo nmcli connection down "$eth_name" >> "$log_file"
+        sudo nmcli connection up "$eth_name" >> "$log_file"; check_cmd
+
+        echo -n "- - Vérification : "
+        if [[ $(sudo ethtool enp2s0 | grep -E '^[[:space:]]*Wake-on:' | awk '{print $2}') -eq "g" ]]; then
+            printf "${GREEN}${BOLD}OK${RESET}\n"
+        else
+            printf "${RED}${BOLD}ERREUR${RESET}\n"
+        fi
+
+        echo "- - Création du répertoire x11vnc..."
+        msg_bold_yellow "Prendre le mot de passe dans le gestionnaire !"
+        sudo mkdir -p /etc/x11vnc
+        ask_continue
+        sudo x11vnc -storepasswd /etc/x11vnc/passwd
+        echo -n "- - Copie du service x11vnc : "
+        sudo mv "$ICI/config/x11vnc.service" /etc/systemd/system/x11vnc.service; check_cmd
+        echo -n "- - Activation du service x11vnc : "
+        sudo systemctl daemon-reload >> "$log_file"
+        sudo systemctl enable --now x11vnc.service >> "$log_file"; check_cmd
+        echo "Consulter les logs :"
+        echo "sudo ss -lntp | grep 5900" | xclip -selection clipboard
+        echo "(copiée dans le presse-papier)"
+        ask_continue
     fi
 
 fi

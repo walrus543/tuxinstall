@@ -56,7 +56,6 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
     SOURCE_DIRS=(
         "$HOME/docker/agora/data"
         "$HOME/docker/arcane"
-        "$HOME/docker/automorph/tools"
         "$HOME/docker/convertx/data"
         "$HOME/docker/freshrss"
         "$HOME/docker/readeck/data/"
@@ -64,6 +63,7 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
         "$HOME/docker/vikunja/files"
         "$HOME/.config/qBittorrent"
         "$HOME/.config/vpn-portforward"
+        "$HOME/.config/vpn-guard"
         "$HOME/.cross-seed"
         "$HOME/.apprise"
         "$HOME/.diun"
@@ -77,8 +77,6 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
     COMPOSE_FILES=(
     "$HOME/docker/docker-compose.yml"
     "$HOME/docker/agora/docker-compose.yml"
-    "$HOME/docker/automorph/docker-compose.yml"
-    "$HOME/docker/automorph/.env"
     "$HOME/docker/readeck/docker-compose.yml"
     "$HOME/docker/apprise/docker-compose.yml"
     "$HOME/docker/cross_seed/docker-compose.yml"
@@ -89,7 +87,7 @@ if [[ $(grep -c 'ideapad 320' /sys/devices/virtual/dmi/id/product_version) -eq 1
     "$HOME/docker/radarr/docker-compose.yml"
     "$HOME/docker/vikunja/docker-compose.yml"
     )
-    CONTAINERS_TO_STOP=(arcane automorph cross-seed diun freshrss ntfy readeck convertx lidarr vikunja radarr sonarr prowlarr agora_app)
+    CONTAINERS_TO_STOP=(arcane cross-seed diun freshrss ntfy readeck convertx lidarr vikunja radarr sonarr prowlarr agora_app)
 
     mkdir -p "$BACKUP_DIR"
     rm -rf "$BACKUP_DIR"/*

@@ -1,0 +1,4 @@
+[[mgr.prepend_keymap]]
+on   = [ "g", "i" ]
+run  = "cd sftp://i320"
+desc = "Aller sur i320"
