@@ -19,6 +19,19 @@
 
 set -uo pipefail
 
+# --- Confirmation initiale -------------------------------------------------
+if [[ -t 0 ]]; then
+    read -r -p "Connecter le VPN et lancer les conteneurs Docker ? [O/n] " reponse
+    case "${reponse,,}" in
+        ""|o|oui|y|yes)
+            ;;
+        *)
+            echo "Annulé : rien n'a été lancé."
+            exit 0
+            ;;
+    esac
+fi
+
 # --- Configuration ---------------------------------------------------------
 GATEWAY="10.2.0.1"
 NATPMPC_INTERVAL=45          # secondes entre 2 renouvellements du mapping

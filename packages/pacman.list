@@ -35,6 +35,7 @@ add_defaut:man-pages
 add_defaut:meld
 add_defaut:ncdu
 add_defaut:neovim
+add_defaut:nushell
 add_defaut:openssh
 add_defaut:pacman-contrib
 add_defaut:pdfgrep

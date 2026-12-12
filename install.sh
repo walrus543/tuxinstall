@@ -92,7 +92,7 @@ rm -f "$ICI/type_install.txt"
 
 msg_bold_yellow "Pour suivre la progression :"
 echo ${BOLD}"tail -f $log_file"${RESET}
-if ! check_pkg xclip; then sudo pacman -S --noconfirm xclip >> "$log_file" ; fi
+if ! check_pkg xclip; then sudo pacman -S --noconfirm xclip | sudo tee -a "$log_file" > /dev/null ; fi
 echo "tail -f $log_file" | xclip -selection clipboard
 echo "(commande copiée dans le presse-papier)"
 echo
@@ -107,10 +107,10 @@ if [[ "$VM" != "none" ]]; then
     msg_bold_blue "➜ Paramètrage Virtualisation"
     if ! check_pkg virtualbox-guest-utils; then
         echo -n "- - Installation du paquet des guests : "
-        sudo pacman -S --needed --noconfirm virtualbox-guest-utils >> "$log_file"
+        sudo pacman -S --needed --noconfirm virtualbox-guest-utils | sudo tee -a "$log_file" > /dev/null
         check_cmd
         echo -n "- - Activation de vboxservice.service : "
-        sudo systemctl enable --now vboxservice.service >> "$log_file"
+        sudo systemctl enable --now vboxservice.service | sudo tee -a "$log_file" > /dev/null
         check_cmd
     fi
     if [[ $(grep vboxsf /etc/group | grep -c $USER) -lt 1 ]]; then
@@ -199,12 +199,12 @@ if [[ -f /etc/default/grub ]] && [[ $(grep -c "GRUB_TIMEOUT=1" /etc/default/grub
     check_cmd
 
     echo -n "- - [Grub] Regénérer grub.cfg : "
-    sudo grub-mkconfig -o /boot/grub/grub.cfg  >> "$log_file"
+    sudo grub-mkconfig -o /boot/grub/grub.cfg | sudo tee -a "$log_file" > /dev/null
     check_cmd
 fi
 
 msg_bold_blue "➜ Mise à jour du système Pacman"
-sudo pacman -Syu --noconfirm >> "$log_file"
+sudo pacman -Syu --noconfirm | sudo tee -a "$log_file" > /dev/null
 
 msg_bold_blue "➜ Paquets PACMAN par défaut"
 while read -r line; do
@@ -603,7 +603,7 @@ if [[ "$VM" = "none" ]]; then
         add_pkg_pacman util-linux
         if [[ $(check_systemd fstrim.timer 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [fstrim] Activation du timer $device_name : "
-            sudo systemctl enable fstrim.timer >> "$log_file"; check_cmd
+            sudo systemctl enable fstrim.timer | sudo tee -a "$log_file" > /dev/null; check_cmd
         fi
     else
         echo "- - [fstrim] Activation du timer : "
@@ -821,16 +821,16 @@ if [ "$install_type" = 1 ]; then # VERSION COMPLETE
 
         if check_pkg timeshift && [[ $(check_systemd cronie.service 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [Timeshift] Activation du service : "
-            sudo systemctl enable cronie.service >> "$log_file"; check_cmd
+            sudo systemctl enable cronie.service | sudo tee -a "$log_file" > /dev/null; check_cmd
         fi
 
         if check_pkg cups && [[ $(check_systemd cups.socket 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [Cups] Activation de cups.socket : "
-            sudo systemctl enable --now cups.socket >> "$log_file"; check_cmd
+            sudo systemctl enable --now cups.socket | sudo tee -a "$log_file" > /dev/null; check_cmd
         fi
         if [[ $(check_systemd cups.service 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [Cups] Activation de cups.service : "
-            sudo systemctl enable --now cups.service >> "$log_file"; check_cmd
+            sudo systemctl enable --now cups.service | sudo tee -a "$log_file" > /dev/null; check_cmd
         fi
 
         if check_pkg protonmail-bridge-core && [[ $(check_systemd_user protonmail-bridge.service 2>/dev/null) != "enabled" ]]; then
@@ -1038,7 +1038,7 @@ if [ "$install_type" = 1 ]; then # VERSION COMPLETE
         #Imprimante (https://wiki.archlinux.org/title/CUPS#Printer_discovery) - DNS-SD & IPP driver
         if [[ $(check_systemd avahi-daemon.service 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [Imprimante] Activation avahi-daemon.service : "
-            sudo systemctl enable avahi-daemon.service >> "$log_file"; check_cmd
+            sudo systemctl enable avahi-daemon.service | sudo tee -a "$log_file" > /dev/null; check_cmd
         fi
 
         if [[ $(grep -c 'mdns_minimal' /etc/nsswitch.conf) -lt 1 ]]; then
@@ -1126,9 +1126,9 @@ elif [ "$install_type" = 2 ]; then # VERSION LITE
         msg_bold_blue "➜ Docker"
         if check_pkg docker && [[ $(check_systemd docker.service 2>/dev/null) != "enabled" ]]; then
             echo -n "- - [Docker] Activation de docker.service : "
-            sudo systemctl enable --now docker.service >> "$log_file"; check_cmd
+            sudo systemctl enable --now docker.service | sudo tee -a "$log_file" > /dev/null; check_cmd
             echo -n "- - [Docker] Ajout $USER dans le groupe docker : "
-            sudo usermod -aG docker $USER >> "$log_file"; check_cmd
+            sudo usermod -aG docker $USER | sudo tee -a "$log_file" > /dev/null; check_cmd
             echo -n "- - [Docker] Création des dossiers de base : "
             mkdir -p ~/docker/backups >> "$log_file"; check_cmd
             echo "- - [Docker] Contrôle d'installation"
@@ -1166,17 +1166,20 @@ elif [ "$install_type" = 2 ]; then # VERSION LITE
         eth_name=$(nmcli -f NAME,TYPE,DEVICE connection show --active | grep 'ethernet' | awk '{print $1}')
 
         echo -n "- - Activer le réveil par paquet magique de façon persistante : "
+        # shellcheck disable=SC2024
         sudo nmcli connection modify "$eth_name" 802-3-ethernet.wake-on-lan magic >> "$log_file"; check_cmd
 
         echo -n "- - Appliquer l'activation du WoL : "
+        # shellcheck disable=SC2024
         sudo nmcli connection down "$eth_name" >> "$log_file"
+        # shellcheck disable=SC2024
         sudo nmcli connection up "$eth_name" >> "$log_file"; check_cmd
 
         echo -n "- - Vérification : "
-        if [[ $(sudo ethtool enp2s0 | grep -E '^[[:space:]]*Wake-on:' | awk '{print $2}') -eq "g" ]]; then
-            printf "${GREEN}${BOLD}OK${RESET}\n"
+        if [[ $(sudo ethtool enp2s0 | grep -E '^[[:space:]]*Wake-on:' | awk '{print $2}') == "g" ]]; then
+            printf '%b%bOK%b\n' "$GREEN" "$BOLD" "$RESET"
         else
-            printf "${RED}${BOLD}ERREUR${RESET}\n"
+            printf '%b%bOK%b\n' "$RED" "$BOLD" "$RESET"
         fi
 
         echo "- - Création du répertoire x11vnc..."
@@ -1187,8 +1190,8 @@ elif [ "$install_type" = 2 ]; then # VERSION LITE
         echo -n "- - Copie du service x11vnc : "
         sudo mv "$ICI/config/x11vnc.service" /etc/systemd/system/x11vnc.service; check_cmd
         echo -n "- - Activation du service x11vnc : "
-        sudo systemctl daemon-reload >> "$log_file"
-        sudo systemctl enable --now x11vnc.service >> "$log_file"; check_cmd
+        sudo systemctl daemon-reload | sudo tee -a "$log_file" > /dev/null
+        sudo systemctl enable --now x11vnc.service | sudo tee -a "$log_file" > /dev/null; check_cmd
         echo "Consulter les logs :"
         echo "sudo ss -lntp | grep 5900" | xclip -selection clipboard
         echo "(copiée dans le presse-papier)"
