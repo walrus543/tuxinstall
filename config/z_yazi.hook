@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = yazi
+
+[Action]
+Description = Mise à jour des plugins Yazi...
+When = PostTransaction
+Exec = /home/kratos/Documents/Linux/Divers_Scripts/pacman_yazi.hook

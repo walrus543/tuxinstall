@@ -172,6 +172,8 @@ alias pjwhitart='bash $PathIR/___Emails___/Scripts/pj/whitart.sh'
 alias irgradlesync='bash $PathIR/___Emails___/Scripts/irgradlesync.sh'
 alias irselcompilation='bash $PathIR/___Emails___/Scripts/irselcompilation.sh'
 
+# Claude
+alias claudeicons='cd ~/IconPacks && claude --add-dir ~/Thèmes --add-dir ~/PartageVM/Icon_Packs/IR --add-dir ~/AndroidAll/ddl_icons'
 #>>>>>>>
 # FZF
 #>>>>>>>

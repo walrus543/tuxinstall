@@ -577,6 +577,15 @@ if check_pkg neovim && [[ $(grep -c "require" "$HOME"/.config/nvim/init.lua 2>/d
     ask_continue
 fi
 
+if check_pkg keyd && [[ ! -f /etc/keyd/default.conf ]]; then
+    echo -n "- - [Keyd] Caps Lock affecté à \` : "
+    sudo systemctl enable --now keyd | sudo tee -a "$log_file" > /dev/null; check_cmd
+    echo -n "- - [Keyd] Fichier de configuration : "
+    mv "$ICI/config/keyd.conf" /etc/keyd/default.conf; check_cmd
+    echo -n "- - [Keyd] Activation : "
+    sudo keyd reload | sudo tee -a "$log_file" > /dev/null; check_cmd
+fi
+
 #--------------------------------------
 # [FIN] POUR TOUS
 #--------------------------------------
@@ -659,17 +668,13 @@ if [[ "$VM" = "none" ]]; then
 
     msg_bold_blue "➜ Pacman hooks"
     if [[ ! -f /etc/pacman.d/hooks/z_pacnew.hook ]]; then
+        sudo mkdir -p /etc/pacman.d/hooks/
         echo -n "- - Ajout de z_pacnew.hook : "
         # /etc/pacman.d/hooks est le répertoire par défaut (voir /etc/pacman.conf HookDir)
         # Ancien répertoire utilisé : /usr/share/libalpm/hooks mais c'est là que les paquets installent leurs propres hooks
-        sudo mkdir -p /etc/pacman.d/hooks/
         sudo cp $ICI/config/z_pacnew.hook /etc/pacman.d/hooks/; check_cmd
-        echo -n "- - Ajustement du user de z_pacnew.hook : "
-        sudo sed -i "/^Exec = /s|/home/kratos|${HOME}|g" /etc/pacman.d/hooks/z_pacnew.hook; check_cmd
-        if [[ ! -f $HOME/Documents/Linux/Divers_Scripts/pacman_pacnew.hook ]]; then
-            echo -n "- - - Déplacement de pacman_pacnew.hook : "
-            mkdir -p $HOME/Documents/Linux/Divers_Scripts && cp $ICI/config/pacman_pacnew.hook $HOME/Documents/Linux/Divers_Scripts; check_cmd
-        fi
+        echo -n "- - Ajout de z_yazi.hook : "
+        sudo cp $ICI/config/z_yazi.hook /etc/pacman.d/hooks/; check_cmd
     fi
 
     # Dec 2025 : https://archlinux.org/news/nvidia-590-driver-drops-pascal-support-main-packages-switch-to-open-kernel-modules/

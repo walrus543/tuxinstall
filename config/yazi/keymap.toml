@@ -2,3 +2,39 @@
 on   = [ "g", "i" ]
 run  = "cd sftp://i320"
 desc = "Aller sur i320"
+
+# Suppression avec privilèges root
+[[mgr.prepend_keymap]]
+on = ["R", "D"]
+run = "plugin sudo -- remove --permanently"
+desc = "Supprimer définitivement avec sudo"
+
+# Mise à la corbeille avec privilèges root
+[[mgr.prepend_keymap]]
+on = ["R", "d"]
+run = "plugin sudo -- remove"
+desc = "Mettre à la corbeille avec sudo"
+
+# Renommer avec privilèges root
+[[mgr.prepend_keymap]]
+on = ["R", "r"]
+run = "plugin sudo -- rename"
+desc = "Renommer avec sudo"
+
+# Coller avec privilèges root
+[[mgr.prepend_keymap]]
+on = ["R", "p", "p"]
+run = "plugin sudo -- paste"
+desc = "Copier/coller avec sudo"
+
+# sudo touch/mkdir
+[[mgr.prepend_keymap]]
+on = ["R", "a"]
+run = "plugin sudo -- create"
+desc = "sudo create"
+
+# sudo chmod
+[[mgr.prepend_keymap]]
+on = ["R", "m"]
+run = "plugin sudo -- chmod"
+desc = "sudo chmod"

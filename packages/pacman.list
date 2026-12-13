@@ -24,6 +24,7 @@ add_defaut:git
 add_defaut:gvfs-smb
 add_defaut:inxi
 add_defaut:jq
+add_defaut:keyd
 add_defaut:kitty
 add_defaut:libappimage
 add_defaut:libnatpmp
