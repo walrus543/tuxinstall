@@ -16,9 +16,9 @@ mkdir -p "$HOME/Tmp"
 mkdir -p ~/.config/systemd/user >> "$log_file"
 source variables.sh
 
-######################
+#####################
 ### Contrôles de base
-######################
+#####################
 
 ### Vérification des arguments / Easter egg
 if [[ -n "${1:-}" && "$1" != "arch" ]]; then
