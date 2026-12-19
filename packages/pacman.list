@@ -99,6 +99,7 @@ add_full:dos2unix
 add_full:exfat-utils
 add_full:fdupes
 add_full:flameshot
+add_full:github-cli
 add_full:gum
 add_full:hplip
 add_full:imagemagick
@@ -127,15 +128,15 @@ add_full:ufw
 add_full:virtualbox
 add_full:virtualbox-guest-iso
 add_full:virtualbox-host-dkms
-add_defaut:vivaldi
+add_full:vivaldi
 
 ############################
 # PAQUETS SI LITE
 ############################
 #del_lite:parole
-add_defaut:firefox
-add_defaut:firefox-i18n-fr
-add_defaut:firefox-ublock-origin
+add_lite:firefox
+add_lite:firefox-i18n-fr
+add_lite:firefox-ublock-origin
 
 ############################
 # PAQUETS SI VM

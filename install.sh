@@ -958,7 +958,6 @@ if [ "$install_type" = 1 ]; then # VERSION COMPLETE
                 [RayaReloaded]=RayaReloaded
                 [Shapy]=Shapy
                 [Sinfonia]=Sinfonia
-                [Spark]=Spark
                 [Stony]=Stony
                 [Supernova]=Supernova
                 [Whirl]=Whirl
