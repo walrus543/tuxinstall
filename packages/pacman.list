@@ -160,6 +160,7 @@ add_plasma:kcalc
 add_plasma:kimageformats
 add_plasma:kio-admin
 add_plasma:kio-admin
+add_plasma:krfb
 add_plasma:kwallet
 add_plasma:libnotify
 add_plasma:okular
